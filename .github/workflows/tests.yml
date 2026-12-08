@@ -1,0 +1,62 @@
+name: Запуск автотестов
+
+on:
+  # Эта строчка создает на сайте GitHub кнопку "Запустить тесты вручную"
+  workflow_dispatch:
+
+jobs:
+  run-tests:
+    # Просим у GitHub бесплатный виртуальный компьютер на Linux
+    runs-on: ubuntu-latest
+
+    steps:
+      # Шаг 1: Копируем ваш код из репозитория на этот компьютер
+      - name: Скачиваем код
+        uses: actions/checkout@v4
+
+      # Шаг 2: Устанавливаем Python
+      - name: Ставим Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Шаг 3: Устанавливаем ваши библиотеки из списка, который мы сделали в Шаге 1
+      - name: Устанавливаем библиотеки
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Шаг 4: Скачиваем браузеры для Playwright
+      - name: Устанавливаем браузеры
+        run: playwright install --with-deps
+
+      # Шаг 5: Запускаем сами тесты и просим сохранить результаты для Allure
+      - name: Запускаем тесты
+        run: pytest --alluredir=allure-results
+
+      # Шаг 6: Достаем историю прошлых запусков (чтобы в отчете рисовались графики)
+      - name: Загружаем историю отчетов
+        uses: actions/checkout@v4
+        if: always()
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      # Шаг 7: Превращаем сухие результаты тестов в красивый сайт Allure
+      - name: Генерируем Allure отчет
+        uses: simple-elf/allure-report-action@master
+        if: always()
+        with:
+          allure_results: allure-results
+          allure_history: allure-history
+          keep_reports: 20
+
+      # Шаг 8: Выкладываем готовый сайт с отчетом в интернет (на GitHub Pages)
+      - name: Публикуем отчет на сайт
+        uses: peaceiris/actions-gh-pages@v4
+        if: always()
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
