@@ -3,6 +3,9 @@ name: Запуск автотестов
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   run-tests:
     runs-on: ubuntu-latest

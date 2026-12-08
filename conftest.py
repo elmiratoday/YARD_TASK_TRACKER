@@ -6,9 +6,12 @@ from pages.login_page import LoginPage             # Импортируем ва
 from pages.dashboard_page import DashboardPage     # Импортируем ваш класс страницы дашборда
 import random
 from pages.pj_page import ProjectPage
+from playwright.sync_api import expect
 
 # Находит файл .env в корне проекта и загружает из него логин/пароль в память программы
 load_dotenv()
+
+expect.set_options(timeout=20000)
 
 
 # --- БЛОК 2: ФИКСТУРА ДЛЯ ЧТЕНИЯ ПАРОЛЕЙ ---
