@@ -1,12 +1,10 @@
 name: Запуск автотестов
 
 on:
-  # Эта строчка создает на сайте GitHub кнопку "Запустить тесты вручную"
   workflow_dispatch:
 
 jobs:
   run-tests:
-    # Просим у GitHub бесплатный виртуальный компьютер на Linux
     runs-on: ubuntu-latest
 
     steps:
@@ -20,7 +18,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      # Шаг 3: Устанавливаем ваши библиотеки из списка, который мы сделали в Шаге 1
+      # Шаг 3: Устанавливаем ваши библиотеки из списка
       - name: Устанавливаем библиотеки
         run: |
           python -m pip install --upgrade pip
@@ -34,14 +32,11 @@ jobs:
       - name: Запускаем тесты
         run: pytest --alluredir=allure-results
 
-      # Шаг 6: Достаем историю прошлых запусков (чтобы в отчете рисовались графики)
+      # Шаг 6: Безопасно достаем историю прошлых запусков (если ветка gh-pages уже есть)
       - name: Загружаем историю отчетов
-        uses: actions/checkout@v4
         if: always()
-        continue-on-error: true
-        with:
-          ref: gh-pages
-          path: gh-pages
+        run: |
+          git fetch origin gh-pages:gh-pages && git worktree add gh-pages gh-pages || echo "Истории пока нет, создадим впервые"
 
       # Шаг 7: Превращаем сухие результаты тестов в красивый сайт Allure
       - name: Генерируем Allure отчет
