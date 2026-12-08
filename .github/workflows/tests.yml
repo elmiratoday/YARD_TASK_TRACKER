@@ -57,8 +57,8 @@ jobs:
       - name: Генерируем Allure отчет
         if: always()
         run: |
-          curl -o allure-2.32.0.tgz -Ls https://github.com
-          tar -zxvf allure-2.32.0.tgz -C /opt/
+          wget -q https://github.com
+          tar -zxf allure-2.32.0.tgz -C /opt/
           mkdir -p allure-results/history
           cp -r allure-history/* allure-results/history/ 2>/dev/null || true
           /opt/allure-2.32.0/bin/allure generate allure-results --clean -o allure-report
