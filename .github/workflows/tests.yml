@@ -53,13 +53,15 @@ jobs:
           restore-keys: |
             allure-history-
 
-      # Шаг 7: Подкладываем историю в результаты и генерируем HTML-отчет штатным Allure
+      # Шаг 7: Скачиваем Allure и генерируем HTML-отчет
       - name: Генерируем Allure отчет
         if: always()
         run: |
+          curl -o allure-2.32.0.tgz -Ls https://github.com
+          tar -zxvf allure-2.32.0.tgz -C /opt/
           mkdir -p allure-results/history
           cp -r allure-history/* allure-results/history/ 2>/dev/null || true
-          allure generate allure-results --clean -o allure-report
+          /opt/allure-2.32.0/bin/allure generate allure-results --clean -o allure-report
           mkdir -p allure-history
           cp -r allure-report/history/* allure-history/ 2>/dev/null || true
 
