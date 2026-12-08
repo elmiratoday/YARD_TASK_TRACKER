@@ -4,11 +4,16 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
 jobs:
   run-tests:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       # Шаг 1: Копируем ваш код из репозитория на этот компьютер
@@ -38,13 +43,17 @@ jobs:
           YOUGILE_PASSWORD: ${{ secrets.YOUGILE_PASSWORD }}
         run: pytest --alluredir=allure-results
 
-      # Шаг 6: Безопасно достаем историю прошлых запусков (если ветка gh-pages уже есть)
+      # Шаг 6: Загружаем историю прошлых отчетов из кэша (если они уже были)
       - name: Загружаем историю отчетов
+        uses: actions/cache@v4
         if: always()
-        run: |
-          git fetch origin gh-pages:gh-pages && git worktree add gh-pages gh-pages || echo "Истории пока нет, создадим впервые"
+        with:
+          path: allure-history
+          key: allure-history-${{ github.run_id }}
+          restore-keys: |
+            allure-history-
 
-      # Шаг 7: Превращаем сухие результаты тестов в красивый сайт Allure
+      # Шаг 7: Генерируем красивый HTML-отчет Allure
       - name: Генерируем Allure отчет
         uses: simple-elf/allure-report-action@master
         if: always()
@@ -53,11 +62,15 @@ jobs:
           allure_history: allure-history
           keep_reports: 20
 
-      # Шаг 8: Выкладываем готовый сайт с отчетом в интернет (на GitHub Pages)
-      - name: Публикуем отчет на сайт
-        uses: peaceiris/actions-gh-pages@v4
+      # Шаг 8: Упаковываем отчет для GitHub Pages
+      - name: Подготавливаем отчет для сайта
+        uses: actions/upload-pages-artifact@v3
         if: always()
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: allure-history
+          path: allure-history
+
+      # Шаг 9: Публикуем отчет на GitHub Pages
+      - name: Публикуем отчет на сайт
+        id: deployment
+        uses: actions/deploy-pages@v4
+        if: always()
