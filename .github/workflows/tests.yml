@@ -28,8 +28,11 @@ jobs:
       - name: Устанавливаем браузеры
         run: playwright install --with-deps
 
-      # Шаг 5: Запускаем сами тесты и просим сохранить результаты для Allure
+      # Шаг 5: Запускаем сами тесты и передаем секреты из настроек GitHub
       - name: Запускаем тесты
+        env:
+          YOUGILE_EMAIL: ${{ secrets.YOUGILE_EMAIL }}
+          YOUGILE_PASSWORD: ${{ secrets.YOUGILE_PASSWORD }}
         run: pytest --alluredir=allure-results
 
       # Шаг 6: Безопасно достаем историю прошлых запусков (если ветка gh-pages уже есть)
