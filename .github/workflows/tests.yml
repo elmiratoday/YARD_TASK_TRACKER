@@ -67,7 +67,7 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         if: always()
         with:
-          path: allure-report
+          path: allure-history
 
       # Шаг 9: Публикуем отчет на GitHub Pages
       - name: Публикуем отчет на сайт
