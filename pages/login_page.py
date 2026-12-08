@@ -15,7 +15,7 @@ class LoginPage:
 
     def navigate(self):
         """Открывает страницу логина.""" 
-        self.page.goto('https://ru.yougile.com/')
+        self.page.goto('https://ru.yougile.com/', wait_until='domcontentloaded', timeout=60000)
 
     def login(self, username: str, password: str):
         """Выполняет вход с заданными учетными данными."""

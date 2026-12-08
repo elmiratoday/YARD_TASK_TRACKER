@@ -64,10 +64,10 @@ jobs:
 
       # Шаг 8: Упаковываем отчет для GitHub Pages
       - name: Подготавливаем отчет для сайта
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         if: always()
         with:
-          path: allure-history
+          path: allure-report
 
       # Шаг 9: Публикуем отчет на GitHub Pages
       - name: Публикуем отчет на сайт
